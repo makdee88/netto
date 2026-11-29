@@ -25,3 +25,18 @@ jobs:
             echo "Warning: Unexpected status code $STATUS"
             exit 1
           fi
+      - name: Ping Supabase Postgres via PostgREST
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            "$SUPABASE_URL/rest/v1/keep_alive?select=id&limit=1")
+
+          echo "Supabase PostgREST HTTP Status: $STATUS"
+          if [ "$STATUS" -ne 200 ]; then
+            echo "Ping failed with status $STATUS"
+            exit 1
+          fi
